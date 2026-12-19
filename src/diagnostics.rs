@@ -35,6 +35,16 @@ impl Level {
     }
 }
 
+      const mismatch = describeContractMismatch(
+        simulation.error,
+        RELEASE_ENTRYPOINT,
+        this.config.contractId,
+      );
+      if (mismatch) {
+        this.logger.error(`${mismatch} Raw error: ${simulation.error}`);
+        throw new ServiceUnavailableException(mismatch);
+      }
+
 /// Formats one diagnostic line (without a trailing newline), redacting secrets.
 pub(crate) fn format_line(level: Level, message: &str) -> String {
     format!(

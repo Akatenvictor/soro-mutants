@@ -96,3 +96,20 @@ Record in the release PR:
 - Maintainer sign-off
 
 A release is blocked by an unchecked Required item or release-blocking defect, not merely by unrelated future-feature issues.
+
+## Release packaging and reproducibility
+
+Run the **Release artifact verification** workflow manually, or on a PR changing
+its inputs. It builds supported host binaries, smoke-tests their version, and
+uploads named ZIP artifacts and SHA-256 checksums without creating or publishing
+a GitHub release. Verify checksums before distributing the artifacts.
+
+On Linux, run `bash .github/scripts/verify-reproducible-release.sh` to compare
+two separate clean archives of HEAD using locked dependencies, Rust 1.85.0,
+source-path remapping, and a fixed source epoch. It fails if the binaries differ
+and emits a SHA-256 checksum on agreement. This comparison does not promise
+cross-platform bit identity: linker, OS, dependency registry, native libraries,
+and toolchain differences can affect output. Pin the build image for independent
+reproduction. Run `bash .github/scripts/check-package-contents.sh` to validate
+the package manifest, unpack the crate, install it in a temporary root, and
+smoke-test the binary.

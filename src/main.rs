@@ -2,7 +2,7 @@ mod command;
 mod diagnostics;
 mod pathguard;
 mod redaction;
-mod report;
+use cargo_soro_mutants::report;
 mod sdk_reexports;
 
 use anyhow::{bail, Context, Result};

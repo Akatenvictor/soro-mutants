@@ -148,6 +148,11 @@ fn local_benchmark_records_baseline_and_scored_outcomes() {
     assert!(target["counts"]["generated"].as_u64().unwrap() > 0);
     assert_eq!(target["counts"]["survived"], target["counts"]["generated"]);
     assert_eq!(target["mutants"][0]["outcome"], "SURVIVED");
+    assert_eq!(
+        target["counts"]["compile_viability_denominator"],
+        target["counts"]["generated"]
+    );
+    assert_eq!(target["counts"]["compile_viability_percent"], 100.0);
 }
 
 #[test]

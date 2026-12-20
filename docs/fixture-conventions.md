@@ -76,3 +76,6 @@ Automated checks in `tests/fixture_conventions.rs` enforce:
 - Naming conformity against regex `^(weak|strong|equivalence|compile-only|workspace)-.*`.
 - Existence of valid `src/lib.rs` and `Cargo.toml` in contract fixtures.
 - Symmetrical pairing of weak and strong fixtures.
+
+## Offline verification
+CI fetches the locked root and initial-authorization fixture dependencies, enables CARGO_NET_OFFLINE=true, builds offline, and verifies the weak/strong fixture pair. Missing dependencies fail rather than downloading. Cargo offline mode is not an operating-system network sandbox for test code.

@@ -59,3 +59,6 @@ All additions to the Soroban semantic bug corpus must adhere to the following st
 ## Future integration
 
 The corpus format remains descriptive and does not execute benchmarks. Benchmark execution is handled separately by the opt-in [benchmark matrix](benchmark-matrix.md), which uses its own versioned manifest and is never part of unit CI.
+
+## Provenance checks
+Local fixture/specification references must be repository-relative paths without traversal. External Stellar documentation, issue, standard or generalized-synthetic references require HTTPS and generalized: true, confirming original illustrative source rather than copied code. The optional snippet license must be Apache-2.0. Validation is offline and does not confirm the content or legal provenance of external references; maintainer review remains required. Existing external entries must declare the generalized marker.

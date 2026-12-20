@@ -10,7 +10,9 @@ impl InitContract {
     pub fn initialize(env: Env, admin: Address, proposer: Address) -> Address {
         admin.require_auth();
         let _ = &proposer;
-        env.storage().instance().set(&symbol_short!("admin"), &admin);
+        env.storage()
+            .instance()
+            .set(&symbol_short!("admin"), &admin);
         admin
     }
 }
@@ -21,7 +23,9 @@ mod test {
 
     use super::*;
     use soroban_sdk::{
-        testutils::{Address as _, AuthorizedFunction, AuthorizedInvocation, MockAuth, MockAuthInvoke},
+        testutils::{
+            Address as _, AuthorizedFunction, AuthorizedInvocation, MockAuth, MockAuthInvoke,
+        },
         IntoVal, Symbol,
     };
 
@@ -61,5 +65,30 @@ mod test {
                 },
             )]
         );
+    }
+
+    #[test]
+    fn proposer_auth_does_not_authorize_admin_initialization() {
+        let env = Env::default();
+        let contract_id = env.register(InitContract, ());
+        let client = InitContractClient::new(&env, &contract_id);
+        let admin = Address::generate(&env);
+        let proposer = Address::generate(&env);
+        let result = client
+            .mock_auths(&[MockAuth {
+                address: &proposer,
+                invoke: &MockAuthInvoke {
+                    contract: &contract_id,
+                    fn_name: "initialize",
+                    args: (admin.clone(), proposer.clone()).into_val(&env),
+                    sub_invokes: &[],
+                },
+            }])
+            .try_initialize(&admin, &proposer);
+        assert!(result.is_err());
+        assert!(!env.as_contract(&contract_id, || env
+            .storage()
+            .instance()
+            .has(&symbol_short!("admin"))));
     }
 }

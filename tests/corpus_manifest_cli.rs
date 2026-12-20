@@ -125,3 +125,35 @@ fn manifest_accepts_additive_unknown_fields_in_version_one() {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn provenance_rejects_invalid_source_license_and_generalization() {
+    let wrap = |entry| serde_json::json!({"schema_version":1,"entries":[entry]});
+    let mut entry = valid_entry("ext");
+    entry["provenance"] = serde_json::json!({"kind":"stellar-documentation","reference":"https://developers.stellar.org/docs","generalized":true,"license":"Apache-2.0"});
+    assert!(validate_document("valid-ext", &wrap(entry.clone()))
+        .status
+        .success());
+    for (name, field, value) in [
+        (
+            "bad-source",
+            "reference",
+            serde_json::json!("http://example.org"),
+        ),
+        ("not-generalized", "generalized", serde_json::json!(false)),
+        ("bad-license", "license", serde_json::json!("invalid")),
+        ("bad-kind", "kind", serde_json::json!("unknown")),
+    ] {
+        let mut bad = entry.clone();
+        bad["provenance"][field] = value;
+        let output = validate_document(name, &wrap(bad));
+        assert_eq!(output.status.code(), Some(1));
+        assert!(String::from_utf8_lossy(&output.stderr).contains("provenance"));
+    }
+    let mut local = valid_entry("path");
+    local["provenance"]["reference"] = "../outside".into();
+    assert_eq!(
+        validate_document("traversal", &wrap(local)).status.code(),
+        Some(1)
+    );
+}

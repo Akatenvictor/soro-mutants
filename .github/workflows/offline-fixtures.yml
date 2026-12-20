@@ -1,0 +1,33 @@
+name: Offline fixture verification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/offline-fixtures.yml'
+      - 'fixtures/strong-init-auth/**'
+      - 'fixtures/weak-init-auth/**'
+      - 'src/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: '1.91.0'
+      - name: Fetch locked dependencies
+        run: |
+          cargo fetch --locked
+          cargo fetch --locked --manifest-path fixtures/weak-init-auth/Cargo.toml
+          cargo fetch --locked --manifest-path fixtures/strong-init-auth/Cargo.toml
+      - name: Build and verify offline
+        env:
+          CARGO_NET_OFFLINE: 'true'
+        run: |
+          cargo build --locked --offline
+          .github/scripts/check-semantic-fixture.sh weak-init-auth strong-init-auth AUTH-006 initialize

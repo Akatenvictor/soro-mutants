@@ -3810,6 +3810,9 @@ struct CorpusExpectations {
 struct CorpusProvenance {
     kind: String,
     reference: String,
+    #[serde(default)]
+    generalized: bool,
+    license: Option<String>,
 }
 
 fn validate_corpus(path: &Path) -> Result<usize> {
@@ -3861,6 +3864,40 @@ fn validate_corpus(path: &Path) -> Result<usize> {
             if value.trim().is_empty() {
                 bail!("{location}.{field} must not be empty");
             }
+        }
+        let p = &entry.provenance;
+        let r = p.reference.as_str();
+        match p.kind.as_str() {
+            "fixture" | "repository-fixture" | "operator-specification" => {
+                if r.starts_with('/')
+                    || r.contains(['\\', ':'])
+                    || r.split('/').any(|s| s.is_empty() || s == "." || s == "..")
+                    || r.chars().any(char::is_control)
+                {
+                    bail!("{location}.provenance.reference must be a repository-relative path");
+                }
+            }
+            "stellar-documentation"
+            | "stellar-ecosystem-issue"
+            | "stellar-standards"
+            | "generalized-synthetic" => {
+                let header = r.strip_prefix("https://").and_then(|s| s.split('/').next());
+                if !header.is_some_and(|s| s.contains('.') && !s.contains('@'))
+                    || r.chars().any(|s| s.is_whitespace() || s.is_control())
+                {
+                    bail!("{location}.provenance.reference must be a public HTTPS URL");
+                }
+                if !p.generalized {
+                    bail!("{location}.provenance.generalized must be true for original illustrative snippets");
+                }
+            }
+            _ => bail!("{location}.provenance.kind is unsupported"),
+        }
+        if p.license
+            .as_deref()
+            .is_some_and(|license| license != "Apache-2.0")
+        {
+            bail!("{location}.provenance.license must be Apache-2.0");
         }
         if entry.mutation.original == entry.mutation.replacement {
             bail!("{location}.mutation replacement must differ from original");
@@ -3963,6 +4000,8 @@ struct BenchmarkTargetSummary {
 #[derive(Serialize)]
 struct BenchmarkCounts {
     generated: usize,
+    compile_viability_denominator: usize,
+    compile_viability_percent: Option<f64>,
     killed: usize,
     survived: usize,
     unviable: usize,
@@ -4533,6 +4572,8 @@ fn run_benchmark_matrix(
 
         let mut counts = BenchmarkCounts {
             generated: report.results.len(),
+            compile_viability_denominator: 0,
+            compile_viability_percent: None,
             killed: 0,
             survived: 0,
             unviable: 0,
@@ -4557,6 +4598,9 @@ fn run_benchmark_matrix(
             });
         }
         let viable = counts.killed + counts.survived;
+        counts.compile_viability_denominator = viable + counts.unviable;
+        counts.compile_viability_percent = (counts.compile_viability_denominator > 0)
+            .then(|| viable as f64 * 100.0 / counts.compile_viability_denominator as f64);
         summary.score_percent = Some(if viable == 0 {
             0.0
         } else {
@@ -4681,6 +4725,15 @@ fn print_benchmark_markdown(report: &mut dyn Write, summary: &BenchmarkSummary) 
                 counts.unviable,
                 counts.timeout,
                 target.score_percent.unwrap_or(0.0)
+            )?;
+            let viability = counts
+                .compile_viability_percent
+                .map(|p| format!("{p:.1}%"))
+                .unwrap_or_else(|| "n/a".to_owned());
+            writeln!(
+                report,
+                "Compile viability: {viability} ({} classified; excludes timeouts).",
+                counts.compile_viability_denominator
             )?;
             writeln!(report)?;
         }

@@ -19,7 +19,8 @@
       "provenance": {
         "kind": "repository-fixture",
         "reference": "fixtures/weak-auth/src/lib.rs",
-        "note": "Authorization removal should be caught by strong tests."
+        "note": "Authorization removal should be caught by strong tests.",
+        "license": "Apache-2.0"
       }
     },
     {
@@ -40,7 +41,8 @@
       "provenance": {
         "kind": "operator-specification",
         "reference": "docs/operators.md",
-        "note": "Event assertions are needed to kill publication-removal mutants."
+        "note": "Event assertions are needed to kill publication-removal mutants.",
+        "license": "Apache-2.0"
       }
     }
   ]

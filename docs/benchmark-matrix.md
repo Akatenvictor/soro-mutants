@@ -115,3 +115,6 @@ The generated summary is evidence for a manual documentation update. A
 maintainer reviews baseline status, pinned revisions, and mutant outcomes, then
 edits `docs/benchmark.md`. The runner never writes to that file and never
 creates a release or security advisory.
+
+## Compile viability
+Compile viability percent = 100 * (killed + survived) / (killed + survived + unviable), reported with compile_viability_denominator in each target's counts. Timeout is excluded because its phase is ambiguous; a zero denominator produces null (n/a in Markdown). It is separate from mutation score and never treats unviable mutants as killed. Compare the pinned weak/strong targets using identical settings.

@@ -109,13 +109,57 @@
           ],
           "properties": {
             "kind": {
-              "$ref": "#/$defs/nonempty"
+              "enum": [
+                "fixture",
+                "repository-fixture",
+                "operator-specification",
+                "stellar-documentation",
+                "stellar-ecosystem-issue",
+                "stellar-standards",
+                "generalized-synthetic"
+              ]
             },
             "reference": {
               "$ref": "#/$defs/nonempty"
+            },
+            "generalized": {
+              "type": "boolean"
+            },
+            "license": {
+              "const": "Apache-2.0"
             }
           },
-          "additionalProperties": true
+          "additionalProperties": true,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "stellar-documentation",
+                      "stellar-ecosystem-issue",
+                      "stellar-standards",
+                      "generalized-synthetic"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "generalized"
+                ],
+                "properties": {
+                  "generalized": {
+                    "const": true
+                  },
+                  "reference": {
+                    "type": "string",
+                    "pattern": "^https://[^/\\s@]+\\.[^/\\s@]+(?:/[^\\s]*)?$"
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       "additionalProperties": true

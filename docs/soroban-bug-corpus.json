@@ -19,7 +19,9 @@
       "provenance": {
         "kind": "stellar-documentation",
         "reference": "https://developers.stellar.org/docs/smart-contracts/getting-started/authorization",
-        "note": "Omitting require_auth() on privileged actions allows arbitrary callers to execute state mutations."
+        "note": "Omitting require_auth() on privileged actions allows arbitrary callers to execute state mutations.",
+        "license": "Apache-2.0",
+        "generalized": true
       }
     },
     {
@@ -40,7 +42,9 @@
       "provenance": {
         "kind": "stellar-ecosystem-issue",
         "reference": "https://github.com/stellar/soroban-sdk/issues/1126",
-        "note": "Authenticating the recipient or new admin instead of current owner allows privilege takeover."
+        "note": "Authenticating the recipient or new admin instead of current owner allows privilege takeover.",
+        "license": "Apache-2.0",
+        "generalized": true
       }
     },
     {
@@ -61,7 +65,9 @@
       "provenance": {
         "kind": "stellar-documentation",
         "reference": "https://developers.stellar.org/docs/smart-contracts/state-archival",
-        "note": "Failing to extend storage TTL causes state entries to be archived and inaccessible upon ledger expiry."
+        "note": "Failing to extend storage TTL causes state entries to be archived and inaccessible upon ledger expiry.",
+        "license": "Apache-2.0",
+        "generalized": true
       }
     },
     {
@@ -82,7 +88,9 @@
       "provenance": {
         "kind": "stellar-standards",
         "reference": "https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md",
-        "note": "Inverting sender and recipient transfers funds from the beneficiary back to the vault."
+        "note": "Inverting sender and recipient transfers funds from the beneficiary back to the vault.",
+        "license": "Apache-2.0",
+        "generalized": true
       }
     },
     {
@@ -103,7 +111,9 @@
       "provenance": {
         "kind": "stellar-documentation",
         "reference": "https://developers.stellar.org/docs/smart-contracts/fundamentals/storage",
-        "note": "Using temporary storage instead of persistent causes contract state to disappear after transaction boundaries."
+        "note": "Using temporary storage instead of persistent causes contract state to disappear after transaction boundaries.",
+        "license": "Apache-2.0",
+        "generalized": true
       }
     },
     {
@@ -124,7 +134,9 @@
       "provenance": {
         "kind": "stellar-documentation",
         "reference": "https://developers.stellar.org/docs/smart-contracts/fundamentals/cross-contract-calls",
-        "note": "Substituting target contract address causes calls to target the caller itself or an arbitrary contract."
+        "note": "Substituting target contract address causes calls to target the caller itself or an arbitrary contract.",
+        "license": "Apache-2.0",
+        "generalized": true
       }
     }
   ]

@@ -18,8 +18,10 @@ impl Fixture {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
+        static TEMP_SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let sequence = TEMP_SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let root = std::env::temp_dir().join(format!(
-            "soro-timing-scratch-{}-{nonce}",
+            "soro-timing-scratch-{}-{nonce}-{sequence}",
             std::process::id()
         ));
         let project = root.join("project");

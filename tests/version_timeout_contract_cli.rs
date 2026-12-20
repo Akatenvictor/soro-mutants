@@ -63,8 +63,10 @@ fn positive_timeout_values_and_suffixes_are_accepted() {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
+    static TEMP_SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let sequence = TEMP_SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let root = std::env::temp_dir().join(format!(
-        "soro-timeout-parser-{}-{nonce}",
+        "soro-timeout-parser-{}-{nonce}-{sequence}",
         std::process::id()
     ));
     fs::create_dir_all(root.join("src")).unwrap();
